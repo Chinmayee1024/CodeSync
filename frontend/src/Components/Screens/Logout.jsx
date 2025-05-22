@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { UsedContext } from "../App";
 
 function Logout() {
-  const { state, dispatch } = useContext(UsedContext);
+  const { dispatch } = useContext(UsedContext);
 
   const history3 = useNavigate();
 
