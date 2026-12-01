@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "regenerator-runtime/runtime";
 import useClipboard from "react-use-clipboard";
 import SpeechRecognition, {
@@ -11,7 +11,7 @@ function Voice2Text() {
   const [textToCopy, setTextToCopy] = useState("");
   const [isCopied, setCopied] = useClipboard(textToCopy);
 
-  const phraseToSymbolMap = {
+  const phraseToSymbolMap = useMemo(() => ({
     // Punctuation
     "semicolon": ";",
     "semi colon": ";",
@@ -142,7 +142,7 @@ function Voice2Text() {
     "tab": "\t",
     "backtick": "`",
     "grave accent": "`"
-  };
+  }), []);
   
   
 
@@ -152,7 +152,7 @@ function Voice2Text() {
     SpeechRecognition.startListening({ continuous: true, language: "en-IN" });
   };
 
-  const processTranscript = (transcript) => {
+  const processTranscript = useCallback((transcript) => {
     let processed = transcript.toLowerCase();
 
     for (const [phrase, symbol] of Object.entries(phraseToSymbolMap)) {
@@ -162,14 +162,14 @@ function Voice2Text() {
 
     processed = processed.replace(/\s+/g, " ").trim(); // Remove extra whitespace
     setTextToCopy(processed);
-  };
+  }, [phraseToSymbolMap]);
 
   const { transcript, resetTranscript, browserSupportsSpeechRecognition } =
     useSpeechRecognition();
 
   useEffect(() => {
     processTranscript(transcript);
-  }, [transcript]);
+  }, [transcript, processTranscript]);
 
   const clearAll = () => {
     setTextToCopy("");

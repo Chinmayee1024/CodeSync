@@ -30,8 +30,35 @@ function Javascript() {
   const runCode = () => {
     try {
       toast.success("Code Execution Started");
-      let textCode = document.querySelector(".dartpython").value;
-      eval(textCode);
+      const textCode = document.querySelector(".dartpython").value;
+      const frame = document.createElement("iframe");
+      frame.sandbox = "allow-scripts";
+      frame.hidden = true;
+
+      const handleMessage = (event) => {
+        if (event.source !== frame.contentWindow || !event.data?.codeSyncOutput) {
+          return;
+        }
+        console.log(event.data.message);
+        if (event.data.done) {
+          window.removeEventListener("message", handleMessage);
+          frame.remove();
+        }
+      };
+
+      window.addEventListener("message", handleMessage);
+      frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script>
+        const send = (message, done = false) => parent.postMessage({ codeSyncOutput: true, message, done }, '*');
+        console.log = (...values) => send(values.map(String).join(' '));
+        console.error = (...values) => send(values.map(String).join(' '));
+        addEventListener('message', (event) => {
+          try { new Function(event.data)(); }
+          catch (error) { send(String(error)); }
+          finally { send('', true); }
+        }, { once: true });
+      </script>`;
+      document.body.appendChild(frame);
+      frame.addEventListener("load", () => frame.contentWindow.postMessage(textCode, "*"), { once: true });
     } catch (err) {
       toast.error("Please Enter Valid Code");
       console.log(`${err}`);
@@ -63,7 +90,7 @@ function Javascript() {
       });
       console.log = originalConsoleLog;
     };
-  }, []);
+  }, [originalConsoleLog]);
 
   // useEffect(()=>{
   //   console.log = function(message){

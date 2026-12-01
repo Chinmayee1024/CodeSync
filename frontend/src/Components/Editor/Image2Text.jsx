@@ -9,8 +9,8 @@ function Image2Text() {
   const [isLoading, setIsLoading] = useState(false);
   const [imagePath, setImagePath] = useState("/mainLogo.png");
   const [text, setText] = useState("");
-  const [selectedLanguage, setSelectedLanguage] = useState('eng'); // if you want language later
-
+ //const [selectedLanguage, setSelectedLanguage] = useState('eng'); // if you want language later
+const [selectedLanguage] = useState('eng');
   const handleChange = (event) => {
     if (event.target.files.length > 0) {
       toast.success('File Added.');
@@ -41,7 +41,7 @@ function Image2Text() {
         let extractedText = result.data.text.trim();
 
         // Clean up any extra unwanted characters
-        extractedText = extractedText.replace(/[^a-zA-Z0-9\s.,!?(){}\[\]\-_/\\'"]/g, '');
+        extractedText = extractedText.replace(/[^a-zA-Z0-9\s.,!?(){}[\]\-_/\\'"]/g, '');
 
         setText(extractedText);
         console.log("Confidence:", confidence, "Extracted Text:", extractedText);
