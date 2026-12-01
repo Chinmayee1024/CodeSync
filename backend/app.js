@@ -28,10 +28,10 @@ const consoleURL = (req, res, next) => {
     next();
 };
 
-app.get("/", consoleURL, (req, res) => {
-    res.send("Hello world");
-});
-
+// app.get("/", consoleURL, (req, res) => {
+//     res.send("Hello world");
+// });
+app.get("/", (req, res) => res.send("hello Welcome to CodeSync"));
 app.get("*", consoleURL, (req, res) => {
     res.send(
         `<center><h1>404</h1><h3>The Page you are Looking for is Not Found</h3></center>`
